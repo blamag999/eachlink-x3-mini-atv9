@@ -3,7 +3,7 @@
 *.IMG
 *.PARTITION
 *.dtb
-*.dts
+*.dts.tmp
 *.bin
 *.zip
 *.rar
@@ -15,6 +15,7 @@ work/
 build/
 out/
 tmp/
+tmp_*/
 unpacked/
 mnt/
 

@@ -1,28 +1,34 @@
 # Danh sách debloat đã chốt cho Eachlink X3 Mini ATV9 (X3MINI_ATV9_4GB_RTL8821CS_TEST.img)
-# Đường dẫn tương đối theo phân vùng: <partition>/<relative_path>
+# Định dạng: <partition>:<path_in_partition>
 #
-# Ứng dụng GIỮ LẠI (KHÔNG xóa):
-#   - Tubesky (Play Store TV)
-#   - Pumpkin (Voice)
+# Ứng dụng GIỮ NGUYÊN (KHÔNG xóa):
+#   - Tubesky (Google Play Store TV)
+#   - Pumpkin (Voice Search)
 #   - FileBrowser (X-plore)
 #   - AppDrawer
+#   - DroidTvSettings
+#   - BluetoothRemote
+#   - RemoteIME
+#   - SubTitle
 # Chính sách YouTube:
 #   - Không cài sẵn YouTube mod (tự cài YouTube chính chủ sau).
 
-# /system/app
-system/app/Chrome
-system/app/Gallery2
-system/app/Camera2
-system/app/PrintSpooler
-system/app/GooglePrintRecommendationService
-system/app/BasicDreams
-system/app/WAPPushManager
-system/app/talkback
-system/app/GoogleCalendarSyncAdapter
-system/app/GoogleContactsSyncAdapter
+# system.PARTITION (SAR: thư mục /system nằm bên trong gốc phân vùng)
+system:/system/app/Chrome
+system:/system/app/Gallery2
+system:/system/app/Camera2
+system:/system/app/PrintSpooler
+system:/system/app/GooglePrintRecommendationService
+system:/system/app/BasicDreams
+system:/system/app/WAPPushManager
+system:/system/app/talkback
+system:/system/app/GoogleCalendarSyncAdapter
+system:/system/app/GoogleContactsSyncAdapter
+system:/system/priv-app/CalendarProvider
 
-# /system/priv-app
-system/priv-app/CalendarProvider
+# vendor.PARTITION (xóa bootvideo để giữ logo X3 tĩnh từ U-Boot)
+vendor:/etc/bootvideo
+vendor:/etc/bootvideo.zip
 
-# /product/app
-product/app/OTAUpgrade
+# product.PARTITION
+product:/app/OTAUpgrade
