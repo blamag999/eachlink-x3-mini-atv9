@@ -1,0 +1,133 @@
+name: Build ATV9 ROM
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Tag GitHub Release (ví dụ: v1.0-test)"
+        required: true
+        default: "v1.0-test"
+        type: string
+      prerelease:
+        description: "Đánh dấu là bản thử nghiệm (Pre-release)"
+        required: false
+        default: true
+        type: boolean
+      launcher_branch:
+        description: "Nhánh repo blamag999/cleanyourtv để build CleanYourTV APK"
+        required: false
+        default: "custom/launcher-v3.6"
+        type: string
+      gdrive_file_id:
+        description: "Google Drive File ID của ROM nền (.rar)"
+        required: false
+        default: "1B8bGFM4O1OoUWFZeaRmRBrYXtsngOu6i"
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install firmware tools (unrar, sparse utils, e2fsprogs, gdown)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq unrar android-sdk-libsparse-utils e2fsprogs zip python3-venv
+          python3 -m venv /tmp/gdown_venv
+          /tmp/gdown_venv/bin/pip install -q gdown
+
+      - name: Build 7Ji/ampack
+        run: |
+          git clone --depth 1 https://github.com/7Ji/ampack.git /tmp/ampack_src
+          (cd /tmp/ampack_src && cargo build --release)
+          sudo cp /tmp/ampack_src/target/release/ampack /usr/local/bin/ampack
+          rm -rf /tmp/ampack_src
+          ampack --help | head -n 5
+
+      - name: Ensure Android SDK 34 is available
+        run: |
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=${ANDROID_HOME}" >> "$GITHUB_ENV"
+          yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" >/dev/null || true
+
+      - name: Build CleanYourTV v3.6 APK
+        run: |
+          mkdir -p /tmp/x3_build
+          chmod +x scripts/build_cleanyourtv.sh scripts/optimize_rom.sh
+          ./scripts/build_cleanyourtv.sh \
+            --branch "${{ inputs.launcher_branch }}" \
+            -o /tmp/x3_build/CleanYourTV.apk
+          ls -lh /tmp/x3_build/CleanYourTV.apk
+
+      - name: Download and extract base ROM from Google Drive
+        run: |
+          /tmp/gdown_venv/bin/gdown "${{ inputs.gdrive_file_id }}" -O /tmp/x3_build/base_rom.rar
+          unrar x -y /tmp/x3_build/base_rom.rar /tmp/x3_build/
+          rm -f /tmp/x3_build/base_rom.rar
+          ls -lh /tmp/x3_build/*.img
+
+      - name: Optimize and pack ROM image
+        run: |
+          BASE_IMG="$(find /tmp/x3_build -maxdepth 1 -name '*.img' | head -n 1)"
+          ./scripts/optimize_rom.sh \
+            --launcher-apk /tmp/x3_build/CleanYourTV.apk \
+            -i "${BASE_IMG}" \
+            -o /tmp/x3_build/X3MINI_ATV9_Lite_Optimized.img
+          rm -f "${BASE_IMG}"
+          ls -lh /tmp/x3_build/X3MINI_ATV9_Lite_Optimized.img
+
+      - name: Compress ROM image to ZIP and compute SHA-256
+        run: |
+          (cd /tmp/x3_build && zip -q X3MINI_ATV9_Lite_Optimized.zip X3MINI_ATV9_Lite_Optimized.img)
+          (cd /tmp/x3_build && sha256sum X3MINI_ATV9_Lite_Optimized.zip X3MINI_ATV9_Lite_Optimized.img > SHA256SUMS.txt)
+          cat /tmp/x3_build/SHA256SUMS.txt
+          ls -lh /tmp/x3_build/X3MINI_ATV9_Lite_Optimized.zip
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.release_tag }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          NOTES_FILE="/tmp/x3_build/RELEASE_NOTES.md"
+          cat <<EOF > "${NOTES_FILE}"
+          ## Eachlink X3 Mini — ATV9 Lite Optimized (\`${TAG}\`)
+
+          - **Phần cứng:** Amlogic S905X3 · RAM 4GB DDR3 · Wi-Fi/BT RTL8821CS · DTB \`sm1_ac213_4g\`
+          - **ROM nền:** \`X3MINI_ATV9_4GB_RTL8821CS_TEST.img\` (Android 9 API 28, 32-bit, Treble, U-Boot mở sẵn multiboot SD)
+          - **Launcher mặc định:** CleanYourTV v3.6 (\`com.gathin.tvhome\`, build từ \`blamag999/cleanyourtv@${{ inputs.launcher_branch }}\`), đã gỡ \`TVLauncher\` & \`LeanbackLauncher\` gốc
+          - **Remote Bluetooth Mi Box S 4K 3rd Gen:** bật \`config.disable_bluetooth=false\` + keylayout \`XiaomiRC.kl\`, \`Vendor_2717_Product_32b9/32b1/32b0.kl\`
+          - **Debloat & Tối ưu:** gỡ ứng dụng rác + Nhóm 1 CleanYourTV (\`TVRecommendations\`, \`Backdrop\`, \`TV\`, \`OTAUpgrade\`, ...), giữ logo X3 tĩnh từ U-Boot, mở sẵn ADB TCP cổng \`5555\`, tối ưu Dalvik heap 4GB RAM.
+
+          ### SHA-256
+          \`\`\`text
+          $(cat /tmp/x3_build/SHA256SUMS.txt)
+          \`\`\`
+
+          ### Hướng dẫn flash nhanh
+          1. Tải \`X3MINI_ATV9_Lite_Optimized.zip\`, giải nén ra \`X3MINI_ATV9_Lite_Optimized.img\`.
+          2. Flash bằng **Amlogic USB Burning Tool** (chọn **Erase flash → Normal erase**, **Erase bootloader**).
+          3. Xem \`docs/BT_REMOTE_MIBOX_S3.md\` (ghép nối remote Mi Box S 4K 3rd Gen) và \`docs/SD_BOOT_GUIDE.md\` (boot thẻ nhớ SD).
+          EOF
+
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" \
+              /tmp/x3_build/X3MINI_ATV9_Lite_Optimized.zip \
+              /tmp/x3_build/SHA256SUMS.txt \
+              --clobber
+            gh release edit "${TAG}" --notes-file "${NOTES_FILE}"
+          else
+            PRE_FLAG=""
+            [[ "${PRERELEASE}" == "true" ]] && PRE_FLAG="--prerelease"
+            gh release create "${TAG}" \
+              ${PRE_FLAG} \
+              --title "Eachlink X3 Mini ATV9 Lite Optimized (${TAG})" \
+              --notes-file "${NOTES_FILE}" \
+              /tmp/x3_build/X3MINI_ATV9_Lite_Optimized.zip \
+              /tmp/x3_build/SHA256SUMS.txt
+          fi
