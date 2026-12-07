@@ -47,9 +47,19 @@ Giữ nguyên logo **X3** tĩnh từ U-Boot cho tới khi vào thẳng giao di�
 - **`config/vendor_build.prop.patch` (`/build.prop` trong `vendor`):**
   - `ro.vendor.sw.version=X3Mini ATV9 Lite Optimized`
   - `service.bootvideo=0`, xóa `persist.vendor.media.bootvideo`
+  - `config.disable_bluetooth=false` (bật Bluetooth hệ thống cho chip combo RTL8821CS để ghép nối remote Bluetooth)
   - `persist.bluetooth.btsnoopsize=0`
   - `service.adb.tcp.port=5555` (chạy `adb reboot update` để boot SD card không cần chọc tăm)
   - Tối ưu Dalvik VM heap cho 4GB RAM: `heapstartsize=16m`, `heapgrowthlimit=256m`, `heapsize=512m`, `heaptargetutilization=0.75`, `heapminfree=2m`, `heapmaxfree=8m`
+
+### 2.4. Remote Bluetooth Xiaomi Mi Box S 4K 3rd Gen (`docs/BT_REMOTE_MIBOX_S3.md`)
+- Bật Bluetooth trong `vendor/build.prop` (`config.disable_bluetooth=false`, giữ `persist.bluetooth.rtkcoex=true` và `BluetoothRemote`).
+- Tích hợp sẵn keylayout trong `overlay/vendor/usr/keylayout/` (`XiaomiRC.kl`, `Vendor_2717_Product_32b9.kl`, `Vendor_2717_Product_32b1.kl`, `Vendor_2717_Product_32b0.kl`) — map đầy đủ phím nguồn (`WAKE`), D-Pad, Back, Home (fix bẫy `MOVE_HOME`), Volume, Voice/Assistant, Apps, Guide, TV Input.
+
+### 2.5. Giao diện Launcher mặc định — CleanYourTV v3.6
+- Nguồn: [blamag999/cleanyourtv (`custom/launcher-v3.6`)](https://github.com/blamag999/cleanyourtv/tree/custom/launcher-v3.6) (`com.gathin.tvhome`, `minSdk 26`, thuần Java, tương thích 100% ATV9 32-bit `armeabi-v7a`).
+- Script `scripts/build_cleanyourtv.sh` tự động clone & build bản release gọn nhẹ (R8 minify).
+- `scripts/optimize_rom.sh` gỡ launcher gốc trong `config/debloat.list` và cài `CleanYourTV.apk` vào `/system/priv-app/CleanYourTV/CleanYourTV.apk`, giúp Android TV 9 **tự động dùng CleanYourTV v3.6 làm launcher mặc định ngay lần khởi động đầu tiên**.
 
 ---
 
@@ -60,15 +70,17 @@ Giữ nguyên logo **X3** tĩnh từ U-Boot cho tới khi vào thẳng giao di�
 ├── README.md
 ├── .gitignore
 ├── config/
-│   ├── device_profile.json      # Hồ sơ phần cứng, ROM nền, DTB, U-Boot đã xác minh
-│   ├── debloat.list             # Danh sách ứng dụng & bootvideo gỡ bỏ
+│   ├── device_profile.json      # Hồ sơ phần cứng, ROM nền, DTB, U-Boot, BT remote & launcher
+│   ├── debloat.list             # Danh sách ứng dụng, bootvideo & launcher gốc gỡ bỏ
 │   ├── system_build.prop.patch  # Patch cho /system/build.prop
 │   └── vendor_build.prop.patch  # Patch cho /build.prop (vendor)
+├── overlay/
+│   └── vendor/usr/keylayout/    # Keylayout cho remote Bluetooth Mi Box S 4K 3rd Gen (XiaomiRC / Vendor_2717)
 ├── extracted/                   # Các tệp cấu hình nguồn trích xuất từ ROM nền
 │   ├── system_build.prop
 │   ├── vendor_build.prop
 │   ├── product_build.prop
-│   ├── uboot_env.txt            # Toàn bộ biến default_environment giải nén từ BL33 LZ4C
+│   ├── uboot_env.txt            # Toàn bộ 68 biến default_environment giải nén từ BL33 LZ4C
 │   ├── sm1_ac213_4g.dts         # Device Tree dịch ngược từ _aml_dtb.PARTITION
 │   ├── remote.cfg
 │   ├── remote.tab1
@@ -78,9 +90,11 @@ Giữ nguyên logo **X3** tĩnh từ U-Boot cho tới khi vào thẳng giao di�
 │   ├── platform.conf
 │   └── aml_sdc_burn.ini
 ├── docs/
-│   └── SD_BOOT_GUIDE.md         # Hướng dẫn boot hệ điều hành từ thẻ nhớ SD
+│   ├── SD_BOOT_GUIDE.md         # Hướng dẫn boot hệ điều hành từ thẻ nhớ SD
+│   └── BT_REMOTE_MIBOX_S3.md    # Hướng dẫn ghép nối & kiểm tra remote BT Mi Box S 4K 3rd Gen
 └── scripts/
-    ├── optimize_rom.sh          # Unpack -> debloat (debugfs) -> patch -> e2fsck -> img2simg -> ampack pack --verify
+    ├── build_cleanyourtv.sh     # Tải & build CleanYourTV v3.6 APK (custom/launcher-v3.6)
+    ├── optimize_rom.sh          # Unpack -> debloat -> cài CleanYourTV & .kl -> patch -> pack --verify
     ├── inspect_fip.py           # Kiểm tra FIP / U-Boot (BL33 LZ4C) & xuất default_environment
     └── extract_dtb.py           # Trích xuất DTB, kiểm tra sm1_ac213_4g và sd@ffe05000
 ```
@@ -91,11 +105,12 @@ Giữ nguyên logo **X3** tĩnh từ U-Boot cho tới khi vào thẳng giao di�
 
 ### 4.1. Kiểm tra cấu hình tối ưu (`--dry-run`) hoặc build ROM
 ```bash
-# Kiểm tra danh sách debloat & patch (không build .img)
+# Kiểm tra danh sách debloat, patch, keylayout & launcher (không build .img)
 ./scripts/optimize_rom.sh --dry-run
 
-# Build ROM .img tối ưu khi đã tải ROM nền về máy
+# Build ROM .img tối ưu kèm CleanYourTV v3.6 mặc định & keylayout Mi Box S 4K 3rd Gen
 ./scripts/optimize_rom.sh \
+  --build-launcher \
   -i /path/to/X3MINI_ATV9_4GB_RTL8821CS_TEST.img \
   -o /path/to/X3MINI_ATV9_Lite_Optimized.img
 ```
@@ -109,4 +124,4 @@ python3 scripts/inspect_fip.py path/to/bootloader.PARTITION --export-env extract
 python3 scripts/extract_dtb.py path/to/_aml_dtb.PARTITION --filter sm1_ac213_4g --decompile -o work/dtb
 ```
 
-Xem chi tiết cách boot CoreELEC / Armbian / EmuELEC từ thẻ nhớ tại [docs/SD_BOOT_GUIDE.md](docs/SD_BOOT_GUIDE.md).
+Xem chi tiết cách boot CoreELEC / Armbian / EmuELEC từ thẻ nhớ tại [docs/SD_BOOT_GUIDE.md](docs/SD_BOOT_GUIDE.md) và hướng dẫn ghép nối remote Bluetooth Mi Box S 4K 3rd Gen tại [docs/BT_REMOTE_MIBOX_S3.md](docs/BT_REMOTE_MIBOX_S3.md).

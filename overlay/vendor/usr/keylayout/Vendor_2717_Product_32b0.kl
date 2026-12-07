@@ -1,0 +1,55 @@
+# Keylayout cho Remote Bluetooth Xiaomi Mi Box S 4K 3rd Gen (MDZ-32-AA / XMRM / XiaomiRC)
+# Áp dụng cho Eachlink X3 Mini ATV9 (/vendor/usr/keylayout/)
+# Lưu ý: Map cả phím Linux 102 (KEY_HOME) và 172 (KEY_HOMEPAGE) về HOME
+# để tránh lỗi Generic.kl biến phím Home thành MOVE_HOME.
+
+# Nguồn (hỗ trợ đánh thức máy)
+key 116   POWER                 WAKE
+key 142   SLEEP
+
+# Điều hướng D-Pad & OK
+key 103   DPAD_UP
+key 108   DPAD_DOWN
+key 105   DPAD_LEFT
+key 106   DPAD_RIGHT
+key 28    DPAD_CENTER
+key 96    DPAD_CENTER
+key 232   DPAD_CENTER
+key 353   DPAD_CENTER
+
+# Quay lại, Trang chủ, Menu, Ứng dụng
+key 1     BACK
+key 158   BACK
+key 102   HOME
+key 172   HOME
+key 127   MENU
+key 139   MENU
+key 204   ALL_APPS
+key 580   ALL_APPS
+
+# Âm lượng & Tắt tiếng
+key 115   VOLUME_UP
+key 114   VOLUME_DOWN
+key 113   VOLUME_MUTE
+
+# Giọng nói / Google Assistant
+key 217   SEARCH
+key 582   VOICE_ASSIST
+
+# Cài đặt, Live TV, Nguồn vào, Kênh
+key 141   SETTINGS
+key 362   GUIDE
+key 377   TV
+key 385   TV_INPUT
+key 402   CHANNEL_UP
+key 403   CHANNEL_DOWN
+
+# Điều khiển phát lại media
+key 164   MEDIA_PLAY_PAUSE
+key 200   MEDIA_PLAY
+key 201   MEDIA_PAUSE
+key 166   MEDIA_STOP
+key 163   MEDIA_NEXT
+key 165   MEDIA_PREVIOUS
+key 168   MEDIA_REWIND
+key 208   MEDIA_FAST_FORWARD

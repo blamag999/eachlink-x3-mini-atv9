@@ -45,11 +45,33 @@
     "boot_mode": "static_uboot_logo_no_bootvideo_no_bootanimation",
     "adb_tcp_port": 5555,
     "kept_apps": [
-      "Tubesky (Play Store TV)",
-      "Pumpkin (Voice)",
+      "Tubesky (Google Play Store TV)",
+      "Pumpkin (Voice Search)",
       "FileBrowser (X-plore)",
-      "AppDrawer"
+      "AppDrawer",
+      "DroidTvSettings",
+      "BluetoothRemote",
+      "RemoteIME",
+      "SubTitle"
     ],
+    "bluetooth_remote": {
+      "target": "Xiaomi Mi Box S 4K 3rd Gen (MDZ-32-AA / XMRM / XiaomiRC)",
+      "enable_bluetooth_prop": "config.disable_bluetooth=false",
+      "keylayouts": [
+        "overlay/vendor/usr/keylayout/XiaomiRC.kl",
+        "overlay/vendor/usr/keylayout/Vendor_2717_Product_32b9.kl",
+        "overlay/vendor/usr/keylayout/Vendor_2717_Product_32b1.kl",
+        "overlay/vendor/usr/keylayout/Vendor_2717_Product_32b0.kl"
+      ]
+    },
+    "default_launcher": {
+      "name": "CleanYourTV v3.6",
+      "package": "com.gathin.tvhome",
+      "activity": "com.gathin.tvhome/.MainActivity",
+      "source_repo": "https://github.com/blamag999/cleanyourtv",
+      "source_branch": "custom/launcher-v3.6",
+      "install_path": "/system/priv-app/CleanYourTV/CleanYourTV.apk"
+    },
     "youtube_policy": "Không cài sẵn YouTube mod; người dùng tự cài YouTube chính chủ sau khi flash."
   }
 }

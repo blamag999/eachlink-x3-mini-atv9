@@ -26,6 +26,13 @@ system:/system/app/GoogleCalendarSyncAdapter
 system:/system/app/GoogleContactsSyncAdapter
 system:/system/priv-app/CalendarProvider
 
+# Gỡ launcher gốc để CleanYourTV v3.6 (com.gathin.tvhome) tự động làm launcher mặc định
+system:/system/priv-app/TvLauncher
+system:/system/priv-app/LeanbackLauncher
+system:/system/priv-app/ATVLauncher
+system:/system/priv-app/MboxLauncher
+system:/system/app/MboxLauncher
+
 # vendor.PARTITION (xóa bootvideo để giữ logo X3 tĩnh từ U-Boot)
 vendor:/etc/bootvideo
 vendor:/etc/bootvideo.zip

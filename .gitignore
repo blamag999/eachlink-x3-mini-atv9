@@ -5,6 +5,7 @@
 *.dtb
 *.dts.tmp
 *.bin
+*.apk
 *.zip
 *.rar
 *.7z
