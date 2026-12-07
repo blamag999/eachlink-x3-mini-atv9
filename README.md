@@ -125,3 +125,7 @@ python3 scripts/extract_dtb.py path/to/_aml_dtb.PARTITION --filter sm1_ac213_4g 
 ```
 
 Xem chi tiết cách boot CoreELEC / Armbian / EmuELEC từ thẻ nhớ tại [docs/SD_BOOT_GUIDE.md](docs/SD_BOOT_GUIDE.md) và hướng dẫn ghép nối remote Bluetooth Mi Box S 4K 3rd Gen tại [docs/BT_REMOTE_MIBOX_S3.md](docs/BT_REMOTE_MIBOX_S3.md).
+
+### Armbian trên Eachlink X3 Mini 4 GB
+
+Xem [DTB thử nghiệm và hướng dẫn boot microSD](armbian/eachlink-x3-mini/README.md) cho Armbian Bookworm kernel 6.12.120.
