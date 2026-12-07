@@ -271,16 +271,16 @@ main() {
 
   check_deps
 
-  local auto_work=0
+  AUTO_WORK=0
   if [[ -z "${WORK_DIR}" ]]; then
     WORK_DIR="$(mktemp -d /tmp/x3mini_opt.XXXXXX)"
-    auto_work=1
+    AUTO_WORK=1
   else
     mkdir -p "${WORK_DIR}"
   fi
 
   cleanup() {
-    if [[ "${auto_work}" -eq 1 && "${KEEP_WORK}" -eq 0 ]]; then
+    if [[ "${AUTO_WORK:-0}" -eq 1 && "${KEEP_WORK:-0}" -eq 0 ]]; then
       rm -rf "${WORK_DIR}"
     fi
   }
