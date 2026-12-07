@@ -33,9 +33,33 @@ system:/system/priv-app/ATVLauncher
 system:/system/priv-app/MboxLauncher
 system:/system/app/MboxLauncher
 
+# Bổ sung nhóm 1 theo CleanYourTV (an toàn trên Amlogic ATV9, giải phóng RAM nền)
+# - Đề xuất màn hình chính Google (thừa khi đã thay bằng CleanYourTV v3.6)
+system:/system/priv-app/TVRecommendations
+system:/system/priv-app/TvRecommendations
+system:/system/priv-app/LeanbackRecommendations
+# - Telemetry & báo cáo lỗi Google
+system:/system/priv-app/GoogleFeedback
+system:/system/app/GoogleFeedback
+system:/system/priv-app/TvBugReportSender
+system:/system/priv-app/BugReportSender
+system:/system/priv-app/TvFeedbackConsent
+# - Screensaver Google Ambient (thay bằng đồng hồ tích hợp com.gathin.tvhome/.ClockDream)
+system:/system/app/Backdrop
+system:/system/priv-app/Backdrop
+# - App Google đã khai tử / không dùng trên TV Box không tuner
+system:/system/app/Videos
+system:/system/app/Music2
+system:/system/app/PlayGames
+system:/system/priv-app/LiveTv
+system:/system/app/LiveTv
+# - Tự động cài app đối tác
+system:/system/app/PlayAutoInstallConfig
+
 # vendor.PARTITION (xóa bootvideo để giữ logo X3 tĩnh từ U-Boot)
 vendor:/etc/bootvideo
 vendor:/etc/bootvideo.zip
 
 # product.PARTITION
 product:/app/OTAUpgrade
+product:/app/PlayAutoInstallConfig

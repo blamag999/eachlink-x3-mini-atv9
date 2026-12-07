@@ -26,9 +26,12 @@ Bộ hồ sơ kỹ thuật, tệp cấu hình trích xuất từ ROM gốc, cấ
 ## 2. Phương án tối ưu đã chốt
 
 ### 2.1. Debloat (`config/debloat.list`)
-- **Phân vùng `system`:** gỡ `/system/app/{Chrome,Gallery2,Camera2,PrintSpooler,GooglePrintRecommendationService,BasicDreams,WAPPushManager,talkback,GoogleCalendarSyncAdapter,GoogleContactsSyncAdapter}`, `/system/priv-app/CalendarProvider`.
+- **Phân vùng `system`:**
+  - Gỡ `/system/app/{Chrome,Gallery2,Camera2,PrintSpooler,GooglePrintRecommendationService,BasicDreams,WAPPushManager,talkback,GoogleCalendarSyncAdapter,GoogleContactsSyncAdapter}`, `/system/priv-app/CalendarProvider`.
+  - Gỡ launcher gốc (`TvLauncher`, `LeanbackLauncher`, `ATVLauncher`, `MboxLauncher`) để CleanYourTV v3.6 làm launcher mặc định.
+  - Bổ sung theo `cleanyourtv` (an toàn trên Amlogic ATV9): đề xuất màn hình chính (`TVRecommendations`/`LeanbackRecommendations`), telemetry/bugreport (`GoogleFeedback`, `TvBugReportSender`, `TvFeedbackConsent`), `Backdrop` (Ambient screensaver), `Videos`/`Music2`/`PlayGames`, `LiveTv`, `PlayAutoInstallConfig`.
 - **Phân vùng `vendor`:** gỡ `/etc/bootvideo`, `/etc/bootvideo.zip`.
-- **Phân vùng `product`:** gỡ `/app/OTAUpgrade`.
+- **Phân vùng `product`:** gỡ `/app/OTAUpgrade`, `/app/PlayAutoInstallConfig`.
 - **Giữ nguyên:** `Tubesky` (Google Play Store TV), `Pumpkin` (Voice Search), `FileBrowser` (X-plore), `AppDrawer`, `DroidTvSettings`, `BluetoothRemote`, `RemoteIME`, `SubTitle`.
 - **YouTube:** Không cài sẵn YouTube mod — người dùng tự cài YouTube chính chủ sau khi flash ROM.
 
