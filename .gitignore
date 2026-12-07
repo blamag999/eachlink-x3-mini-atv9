@@ -1,0 +1,30 @@
+# Firmware images & extracted partitions
+*.img
+*.IMG
+*.PARTITION
+*.dtb
+*.dts
+*.bin
+*.zip
+*.rar
+*.7z
+*.tar.gz
+
+# Working & build directories
+work/
+build/
+out/
+tmp/
+unpacked/
+mnt/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*.bak

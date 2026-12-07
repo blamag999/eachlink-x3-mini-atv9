@@ -1,0 +1,28 @@
+# Danh sách debloat đã chốt cho Eachlink X3 Mini ATV9 (X3MINI_ATV9_4GB_RTL8821CS_TEST.img)
+# Đường dẫn tương đối theo phân vùng: <partition>/<relative_path>
+#
+# Ứng dụng GIỮ LẠI (KHÔNG xóa):
+#   - Tubesky (Play Store TV)
+#   - Pumpkin (Voice)
+#   - FileBrowser (X-plore)
+#   - AppDrawer
+# Chính sách YouTube:
+#   - Không cài sẵn YouTube mod (tự cài YouTube chính chủ sau).
+
+# /system/app
+system/app/Chrome
+system/app/Gallery2
+system/app/Camera2
+system/app/PrintSpooler
+system/app/GooglePrintRecommendationService
+system/app/BasicDreams
+system/app/WAPPushManager
+system/app/talkback
+system/app/GoogleCalendarSyncAdapter
+system/app/GoogleContactsSyncAdapter
+
+# /system/priv-app
+system/priv-app/CalendarProvider
+
+# /product/app
+product/app/OTAUpgrade

@@ -1,0 +1,55 @@
+{
+  "device": {
+    "name": "Eachlink X3 Mini",
+    "soc": "Amlogic S905X3 (SM1)",
+    "ram": "4GB DDR3",
+    "wifi": "RTL8821CS",
+    "upgrade_key_gpio": "GPIOAO_3"
+  },
+  "base_rom": {
+    "filename": "X3MINI_ATV9_4GB_RTL8821CS_TEST.img",
+    "source": "Boxtruyenhinh / DaivietPDA (20201129)",
+    "oem_base": "yxt-rd01 (20200522)",
+    "android_version": "9",
+    "api_level": 28,
+    "abi": "armeabi-v7a (32-bit)",
+    "build_type": "userdebug",
+    "project_treble": true,
+    "download_url": "https://drive.google.com/file/d/1B8bGFM4O1OoUWFZeaRmRBrYXtsngOu6i/view"
+  },
+  "dtb": {
+    "id": "sm1_ac213_4g",
+    "sd_controller_node": "sd@ffe05000",
+    "sd_controller_status": "okay"
+  },
+  "bootloader": {
+    "uboot_bl33_multiboot_verified": true,
+    "verified_commands_and_vars": [
+      "autoscr",
+      "fatload",
+      "mmcinfo",
+      "saveenv",
+      "update",
+      "recovery_from_sdcard",
+      "aml_autoscript",
+      "upgrade_key=GPIOAO_3"
+    ],
+    "reference_stock_rom": "X3_Stock_9_20191214",
+    "warnings": [
+      "KHÔNG dùng BL2 của bản Stock X3_Stock_9_20191214 do khác cấu hình RAM DDR3.",
+      "KHÔNG dùng DTB của bản Stock X3_Stock_9_20191214 do thiếu DTB 4GB (sm1_ac213_4g)."
+    ]
+  },
+  "optimization_profile": {
+    "rom_display_name": "X3Mini ATV9 Lite Optimized",
+    "boot_mode": "static_uboot_logo_no_bootvideo_no_bootanimation",
+    "adb_tcp_port": 5555,
+    "kept_apps": [
+      "Tubesky (Play Store TV)",
+      "Pumpkin (Voice)",
+      "FileBrowser (X-plore)",
+      "AppDrawer"
+    ],
+    "youtube_policy": "Không cài sẵn YouTube mod; người dùng tự cài YouTube chính chủ sau khi flash."
+  }
+}
