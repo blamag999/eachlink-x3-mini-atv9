@@ -27,6 +27,7 @@ system:/system/app/GoogleContactsSyncAdapter
 system:/system/priv-app/CalendarProvider
 
 # Gỡ launcher gốc để CleanYourTV v3.6 (com.gathin.tvhome) tự động làm launcher mặc định
+system:/system/priv-app/TVLauncher
 system:/system/priv-app/TvLauncher
 system:/system/priv-app/LeanbackLauncher
 system:/system/priv-app/ATVLauncher
@@ -51,6 +52,7 @@ system:/system/priv-app/Backdrop
 system:/system/app/Videos
 system:/system/app/Music2
 system:/system/app/PlayGames
+system:/system/priv-app/TV
 system:/system/priv-app/LiveTv
 system:/system/app/LiveTv
 # - Tự động cài app đối tác
