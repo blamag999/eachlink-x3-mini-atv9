@@ -12,6 +12,8 @@ class EditError(RuntimeError):
 
 
 def checked_path(path):
+    if path == "/":
+        return path
     if not re.fullmatch(r"/(?:[A-Za-z0-9_.+-]+/)*[A-Za-z0-9_.+-]+", path):
         raise EditError(f"Unsupported image path: {path}")
     if any(x in (".", "..") for x in path.split("/")):
@@ -29,7 +31,7 @@ class Ext4:
                            text=True, env={**os.environ, "LC_ALL": "C"})
         err = "\n".join(x for x in p.stderr.splitlines()
                         if not re.fullmatch(r"debugfs \d[\w. -]* \([^)]+\)", x.strip()))
-        if missing and not p.stdout.strip() and re.search(
+        if missing and p.returncode == 0 and not p.stdout.strip() and re.search(
                 r"File not found by ext2_lookup", err) and len(err.splitlines()) == 1:
             return None
         if p.returncode or err.strip():
@@ -100,6 +102,8 @@ class Ext4:
             raise EditError(f"Metadata mismatch: {path}")
 
     def remove(self, path):
+        if path == "/":
+            raise EditError("Refuse to remove image root")
         meta = self.stat(path)
         if meta is None:
             print(f"ABSENT {path}", flush=True)
