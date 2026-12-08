@@ -4,7 +4,7 @@ Baseline: 6b8efe4a7f676cb3a3c5dababb4d3422cfd7ecad. Existing release v1.0-test i
 
 ## Candidate policy
 - Offline Linux, Python 3.11+, e2fsprogs, ampack, sparse utils, Android SDK aapt/apksigner and trusted avbtool. Pin tool versions in build evidence. Obtain original ROM from the independently reviewed source; verify exact variant, DDR/DTB and SHA-256 independently, not merely hash an unknown download.
-- Build launcher separately, pin source commit and signing certificate, verify APK hash. Debug-signed builds are not production-ready. Supply exact APK and expected digest; no implicit download.
+- Build launcher separately using --commit with an independently approved SHA; pin signing certificate, verify APK hash. Debug-signed builds are not production-ready. Supply exact APK and expected digest; no implicit download.
 - AVB review JSON must contain base_sha256, legacy_verity_inactive (boolean true only after actual boot/fstab analysis), and evidence (specific artifacts and findings). Inspect vbmeta descriptors, kernel command line and dm-verity. Never fabricate the review. The pipeline rejects protected partitions and AVB footers; unknown cases require manual review, not bypass.
 - Work directory is unique and retained; baseline input unchanged, hashes before/after, candidate unpacked again. Only system/vendor/product may differ. No automatic flash or publishing.
 - New file SELinux labels use analogous existing files; verify against actual file_contexts before hardware test. Existing files preserve mode, UID/GID and xattrs. No switch to enforcing without policy audit.
@@ -18,4 +18,4 @@ Baseline: 6b8efe4a7f676cb3a3c5dababb4d3422cfd7ecad. Existing release v1.0-test i
 5. Publish a new immutable version only after local and device acceptance and explicit owner approval. No CI, merge, release or live device changes without approval.
 
 ## Status
-Implementation candidate only. Real ext4, real firmware build, AVB baseline review and device tests pending. Workflow reduced to manual tests only; existing release untouched.
+Implementation candidate only. Added mocked failure regression cases and synthetic ext4 fixture; not executed in the editor environment (missing tools and no Git clone access). Real ext4, real firmware build, AVB baseline review and device tests pending. Workflow reduced to manual tests only; existing release untouched.

@@ -1,19 +1,5 @@
-# Danh sách debloat đã chốt cho Eachlink X3 Mini ATV9 (X3MINI_ATV9_4GB_RTL8821CS_TEST.img)
-# Định dạng: <partition>:<path_in_partition>
-#
-# Ứng dụng GIỮ NGUYÊN (KHÔNG xóa):
-#   - Tubesky (Google Play Store TV)
-#   - Pumpkin (Voice Search)
-#   - FileBrowser (X-plore)
-#   - AppDrawer
-#   - DroidTvSettings
-#   - BluetoothRemote
-#   - RemoteIME
-#   - SubTitle
-# Chính sách YouTube:
-#   - Không cài sẵn YouTube mod (tự cài YouTube chính chủ sau).
-
-# system.PARTITION (SAR: thư mục /system nằm bên trong gốc phân vùng)
+# Conservative candidate; optional/removal dependency tests pending.
+# Keep original HOME, setup, TV providers, accessibility, OTA, boot diagnostics.
 system:/system/app/Chrome
 system:/system/app/Gallery2
 system:/system/app/Camera2
@@ -22,24 +8,13 @@ system:/system/app/GooglePrintRecommendationService
 system:/system/app/WAPPushManager
 system:/system/app/GoogleCalendarSyncAdapter
 system:/system/app/GoogleContactsSyncAdapter
-
-
-# Bổ sung nhóm 1 theo CleanYourTV (an toàn trên Amlogic ATV9, giải phóng RAM nền)
-# - Đề xuất màn hình chính Google (thừa khi đã thay bằng CleanYourTV v3.6)
-# - Telemetry & báo cáo lỗi Google
 system:/system/priv-app/GoogleFeedback
 system:/system/app/GoogleFeedback
 system:/system/priv-app/TvBugReportSender
 system:/system/priv-app/BugReportSender
 system:/system/priv-app/TvFeedbackConsent
-# - Screensaver Google Ambient (thay bằng đồng hồ tích hợp com.gathin.tvhome/.ClockDream)
 system:/system/app/Backdrop
 system:/system/priv-app/Backdrop
-# - App Google đã khai tử / không dùng trên TV Box không tuner
 system:/system/app/Videos
 system:/system/app/Music2
 system:/system/app/PlayGames
-# - Tự động cài app đối tác
-
-
-# product.PARTITION

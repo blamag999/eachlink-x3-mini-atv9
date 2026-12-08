@@ -110,7 +110,15 @@ def validate_apk(apk):
         raise EditError("APK lacks 32-bit ARM ABI")
     xml = run("aapt", "dump", "xmltree", apk, "AndroidManifest.xml", capture=True)
     # Require the actual HOME and DEFAULT declarations in one MAIN filter.
-    blocks = re.split(r"(?m)^\s*E: intent-filter\b", xml)[1:]
+    blocks = []
+    for m in re.finditer(r"(?m)^( +)E: intent-filter\b[^\n]*\n", xml):
+        indent = len(m[1])
+        children = []
+        for line in xml[m.end():].splitlines():
+            if line.strip() and len(line) - len(line.lstrip()) <= indent:
+                break
+            children.append(line)
+        blocks.append("\n".join(children))
     if not any(all('"' + s + '"' in b for s in (
             "android.intent.action.MAIN", "android.intent.category.HOME",
             "android.intent.category.DEFAULT")) for b in blocks):
@@ -127,7 +135,7 @@ def verify_avb(unpacked, raw_images, review, base_hash):
         raise EditError("Missing SHA-bound legacy dm-verity review")
     info = run("avbtool", "info_image", "--image", unpacked / "vbmeta.PARTITION", capture=True)
     flags = re.search(r"^Flags:\s+(\d+)\s*$", info, re.M)
-    if not flags or int(flags[1]) not in (0, 1, 2, 3):
+    if not flags or "Descriptors:" not in info or int(flags[1]) not in (0, 1, 2, 3):
         raise EditError("Unknown AVB flags")
     # Conservative: require no affected descriptors or chains unless the
     # source already explicitly disables verification (flag 2).

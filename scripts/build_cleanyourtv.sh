@@ -15,6 +15,7 @@ LAUNCHER_BRANCH="${LAUNCHER_BRANCH:-custom/launcher-v3.6}"
 OUTPUT_APK="${REPO_ROOT}/work/CleanYourTV.apk"
 SRC_DIR=""
 KEEP_SRC=0
+LAUNCHER_COMMIT=""
 
 usage() {
   cat <<EOF
@@ -23,6 +24,7 @@ Cách dùng:
 
 Tùy chọn:
   -o, --output <path>   Đường dẫn xuất file APK (mặc định: ${OUTPUT_APK})
+  --commit <sha>         Commit SHA 40 ký tự đã duyệt (bắt buộc)
   --repo <url>          URL git repo CleanYourTV (mặc định: ${LAUNCHER_REPO})
   --branch <branch>     Nhánh git cần build (mặc định: ${LAUNCHER_BRANCH})
   --src-dir <dir>       Dùng thư mục mã nguồn đã clone sẵn
@@ -34,6 +36,7 @@ EOF
 while [[ $# -gt 0 ]]; do
   case "$1" in
     -o|--output) OUTPUT_APK="$2"; shift 2 ;;
+    --commit)    LAUNCHER_COMMIT="$2"; shift 2 ;;
     --repo)      LAUNCHER_REPO="$2"; shift 2 ;;
     --branch)    LAUNCHER_BRANCH="$2"; shift 2 ;;
     --src-dir)   SRC_DIR="$2"; shift 2 ;;
@@ -47,6 +50,9 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+if [[ ! "${LAUNCHER_COMMIT}" =~ ^[0-9a-f]{40}$ ]]; then
+  printf "[ERROR] Require approved --commit SHA\n" >&2; exit 1
+fi
 AUTO_CLONE=0
 if [[ -z "${SRC_DIR}" ]]; then
   SRC_DIR="$(mktemp -d /tmp/cleanyourtv_build.XXXXXX)"
@@ -62,9 +68,15 @@ trap cleanup EXIT
 
 if [[ "${AUTO_CLONE}" -eq 1 ]]; then
   printf '[INFO] Clone %s (nhánh %s)...\n' "${LAUNCHER_REPO}" "${LAUNCHER_BRANCH}"
-  git clone --depth 1 --branch "${LAUNCHER_BRANCH}" "${LAUNCHER_REPO}" "${SRC_DIR}"
+  git -C "${SRC_DIR}" init -q
+  git -C "${SRC_DIR}" remote add origin "${LAUNCHER_REPO}"
+  git -C "${SRC_DIR}" fetch --depth 1 origin "${LAUNCHER_COMMIT}"
+  git -C "${SRC_DIR}" checkout --detach FETCH_HEAD
 fi
 
+if [[ "$(git -C "${SRC_DIR}" rev-parse HEAD)" != "${LAUNCHER_COMMIT}" || -n "$(git -C "${SRC_DIR}" status --porcelain)" ]]; then
+  printf "[ERROR] Wrong source SHA or dirty checkout\n" >&2; exit 1
+fi
 if [[ ! -f "${SRC_DIR}/launcher/gradlew" ]]; then
   printf '[ERROR] Không tìm thấy launcher/gradlew trong %s\n' "${SRC_DIR}" >&2
   exit 1
@@ -88,5 +100,10 @@ if [[ -z "${BUILT_APK}" || ! -f "${BUILT_APK}" ]]; then
 fi
 
 mkdir -p "$(dirname "${OUTPUT_APK}")"
-cp -f "${BUILT_APK}" "${OUTPUT_APK}"
+command -v apksigner >/dev/null
+apksigner verify --min-sdk-version 28 --print-certs "${BUILT_APK}"
+if [[ -e "${OUTPUT_APK}" ]]; then printf "[ERROR] Output already exists\n" >&2; exit 1; fi
+cp "${BUILT_APK}" "${OUTPUT_APK}"
+sha256sum "${OUTPUT_APK}"
+printf "[INFO] Source commit: %s\n" "${LAUNCHER_COMMIT}"
 printf '[ OK ] Đã build CleanYourTV v3.6 APK -> %s (%s)\n' "${OUTPUT_APK}" "$(du -h "${OUTPUT_APK}" | awk '{print $1}')"

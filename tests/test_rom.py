@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from ext4_safe import Ext4, EditError, checked_path
-from optimize_rom import check_delta, patch_props, plan, ROOT
+from optimize_rom import check_delta, patch_props, plan, fsck, ROOT
 
 
 class SafetyTests(unittest.TestCase):
@@ -36,6 +36,15 @@ class SafetyTests(unittest.TestCase):
     def test_missing_partition(self):
         with self.assertRaises(EditError):
             check_delta({"system.PARTITION": "a"}, {}, {"system.PARTITION"})
+
+    def test_fsck_unrecoverable(self):
+        with patch("optimize_rom.subprocess.run", return_value=subprocess.CompletedProcess([], 4, "")):
+            with self.assertRaises(EditError):
+                fsck("image")
+
+    def test_root_removal(self):
+        with self.assertRaises(EditError):
+            Ext4("test").remove("/")
 
     def test_path_traversal(self):
         with self.assertRaises(EditError):
