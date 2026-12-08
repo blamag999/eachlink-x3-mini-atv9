@@ -7,3 +7,5 @@
 - **No Large Binaries in Git:** Keep `.img`, `.rar`, `.zip`, `.apk` (>100 MB) out of Git; publish outputs via GitHub Releases.
 - **SELinux & `ext4`:** Preserve contexts on loop-mounted partitions and set `0644` / `security.selinux` on added files.
 - **Token-Optimized Docs:** Keep `AGENTS.md`, `README.md`, and `docs/*` concise (tables/bullets, zero fluff, no duplicate prose) to minimize token usage.
+
+- **HOLD:** v1.0-test is NO-GO. No Actions, firmware release, merge or live flash without owner approval. Local real-image and hardware acceptance required. Preserve original HOME until tested; reject unknown AVB states.

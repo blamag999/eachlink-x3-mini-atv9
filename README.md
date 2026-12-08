@@ -1,5 +1,7 @@
 # Eachlink X3 Mini (S905X3) — ATV9 Optimization
 
+> **HOLD / NO-GO:** Release v1.0-test (2026-12-07) failed to write CleanYourTV APK despite successful CI. Do not flash. This branch contains unvalidated hardening changes, not a tested ROM. See [hardening plan](docs/ROM_HARDENING.md).
+
 Config, extracted firmware specs, and build scripts for **Eachlink X3 Mini** (S905X3 SM1, 4GB DDR3, RTL8821CS). No `.img` binaries stored in Git.
 
 ## Verified Base Specs
@@ -12,23 +14,14 @@ Config, extracted firmware specs, and build scripts for **Eachlink X3 Mini** (S9
 
 > **Warning:** Never use `BL2` or `DTB` from `X3_Stock_9_20191214` (incompatible DDR3 RAM init & missing `sm1_ac213_4g`).
 
-## Optimizations
-- **Debloat (`config/debloat.list`):**
-  - `system`: Remove stock launchers (`TvLauncher`, `LeanbackLauncher`, `ATVLauncher`, `MboxLauncher`), `Chrome`, `Gallery2`, `Camera2`, `PrintSpooler`, `GooglePrintRecommendationService`, `BasicDreams`, `WAPPushManager`, `talkback`, `GoogleCalendarSyncAdapter`, `GoogleContactsSyncAdapter`, `CalendarProvider`, `TVRecommendations`/`LeanbackRecommendations`, `GoogleFeedback`, `TvBugReportSender`, `TvFeedbackConsent`, `Backdrop`, `Videos`, `Music2`, `PlayGames`, `LiveTv`, `PlayAutoInstallConfig`.
-  - `vendor` / `product`: Remove `/etc/bootvideo*`, `OTAUpgrade`, `PlayAutoInstallConfig`.
-  - Keep: `Tubesky`, `Pumpkin`, `FileBrowser`, `AppDrawer`, `DroidTvSettings`, `BluetoothRemote`, `RemoteIME`, `SubTitle`. (No prebundled YouTube mod.)
-- **Fast Boot:** Delete `/etc/bootvideo*`, set `service.bootvideo=0` (vendor) & `debug.sf.nobootanimation=1` (system).
-- **`build.prop` (`config/*.patch`):**
-  - `system`: `ro.build.display.id=X3Mini ATV9 Lite Optimized`, `debug.sf.nobootanimation=1`, `profiler.force_disable_err_rpt=1`, `profiler.force_disable_ulog=1`, `ro.config.nocheckin=1`, `wifi.supplicant_scan_interval=180`.
-  - `vendor`: `ro.vendor.sw.version=X3Mini ATV9 Lite Optimized`, `config.disable_bluetooth=false`, `persist.bluetooth.btsnoopsize=0`, `service.adb.tcp.port=5555`, 4GB Dalvik (`heapstartsize=16m`, `heapgrowthlimit=256m`, `heapsize=512m`, `heaptargetutilization=0.75`, `heapminfree=2m`, `heapmaxfree=8m`).
-- **Launcher:** CleanYourTV v3.6 (`com.gathin.tvhome`, [custom/launcher-v3.6](https://github.com/blamag999/cleanyourtv/tree/custom/launcher-v3.6)) -> `/system/priv-app/CleanYourTV/CleanYourTV.apk`.
-- **BT Remote:** Xiaomi Mi Box S 4K 3rd Gen `.kl` in `overlay/vendor/usr/keylayout/` (`XiaomiRC.kl`, `Vendor_2717_Product_32b0/32b1/32b9.kl`).
+## Candidate workflow (local only)
+- Conservative debloat; retain original HOME, accessibility, setup, OTA, TV providers and boot diagnostics until hardware tests.
+- CleanYourTV installed as regular system app; choose HOME manually after boot. No claim of default activation.
+- Original Dalvik heap; disable ADB TCP by default (verify runtime). Bluetooth keylayout remains experimental.
+- Read [ROM_HARDENING.md](docs/ROM_HARDENING.md) before building. No CI, flash or release authorization is implied.
 
-## Structure & Usage
-- `AGENTS.md`, `config/`, `docs/` ([SD_BOOT_GUIDE.md](docs/SD_BOOT_GUIDE.md), [BT_REMOTE_MIBOX_S3.md](docs/BT_REMOTE_MIBOX_S3.md)), `extracted/`, `overlay/`, `scripts/`.
 ```bash
 ./scripts/optimize_rom.sh --dry-run
-./scripts/optimize_rom.sh --build-launcher -i base.img -o X3MINI_ATV9_Lite_Optimized.img
-python3 scripts/inspect_fip.py bootloader.PARTITION --export-env extracted/uboot_env.txt
-python3 scripts/extract_dtb.py _aml_dtb.PARTITION --filter sm1_ac213_4g --decompile -o work/dtb
+python3 -m unittest discover -s tests -v
+./scripts/optimize_rom.sh -i base.img -o candidate.img --base-sha256 <approved-sha> --launcher-apk CleanYourTV.apk --launcher-sha256 <approved-sha> --avb-review review.json
 ```

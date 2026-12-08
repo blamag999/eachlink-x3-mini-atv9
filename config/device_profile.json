@@ -23,7 +23,7 @@
     "sd_controller_status": "okay"
   },
   "bootloader": {
-    "uboot_bl33_multiboot_verified": true,
+    "uboot_bl33_multiboot_verified": false,
     "verified_commands_and_vars": [
       "autoscr",
       "fatload",
@@ -38,12 +38,13 @@
     "warnings": [
       "KHÔNG dùng BL2 của bản Stock X3_Stock_9_20191214 do khác cấu hình RAM DDR3.",
       "KHÔNG dùng DTB của bản Stock X3_Stock_9_20191214 do thiếu DTB 4GB (sm1_ac213_4g)."
-    ]
+    ],
+    "static_multiboot_indicators": true
   },
   "optimization_profile": {
     "rom_display_name": "X3Mini ATV9 Lite Optimized",
-    "boot_mode": "static_uboot_logo_no_bootvideo_no_bootanimation",
-    "adb_tcp_port": 5555,
+    "boot_mode": "stock_boot_animation_retained_for_diagnostics",
+    "adb_tcp_port": -1,
     "kept_apps": [
       "Tubesky (Google Play Store TV)",
       "Pumpkin (Voice Search)",
@@ -70,7 +71,8 @@
       "activity": "com.gathin.tvhome/.MainActivity",
       "source_repo": "https://github.com/blamag999/cleanyourtv",
       "source_branch": "custom/launcher-v3.6",
-      "install_path": "/system/priv-app/CleanYourTV/CleanYourTV.apk"
+      "install_path": "/system/app/CleanYourTV/CleanYourTV.apk",
+      "activation": "manual HOME selection; stock HOME retained until hardware acceptance"
     },
     "youtube_policy": "Không cài sẵn YouTube mod; người dùng tự cài YouTube chính chủ sau khi flash."
   }
